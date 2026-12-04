@@ -149,4 +149,64 @@ describe('POST /pedidos (integración con Supertest y base SQLite en memoria)', 
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: 'Cooperativa no encontrada' });
   });
+
+  it('permite consultar un pedido existente con GET /pedidos/:id y devuelve 404 si no existe', async () => {
+    const creado = await request(app)
+      .post('/pedidos')
+      .send({
+        cooperativaId: 'coop-quebrada',
+        items: [{ productoId: 'prod-poncho', cantidad: 1 }],
+      });
+    const pedidoId = creado.body.id as string;
+
+    const consulta = await request(app).get(`/pedidos/${pedidoId}`);
+    expect(consulta.status).toBe(200);
+    expect(consulta.body).toMatchObject({
+      id: pedidoId,
+      cooperativaId: 'coop-quebrada',
+      estado: 'pendiente',
+      total: 10000,
+    });
+
+    const inexistente = await request(app).get('/pedidos/ped-no-existe');
+    expect(inexistente.status).toBe(404);
+    expect(inexistente.body).toEqual({ error: 'Pedido no encontrado' });
+  });
+
+  it('permite transiciones válidas, restituye stock al cancelar y rechaza transiciones inválidas (409)', async () => {
+    const creado = await request(app)
+      .post('/pedidos')
+      .send({
+        cooperativaId: 'coop-quebrada',
+        items: [{ productoId: 'prod-poncho', cantidad: 2 }],
+      });
+    const pedidoId = creado.body.id as string;
+
+    const preparado = await request(app)
+      .patch(`/pedidos/${pedidoId}/estado`)
+      .send({ estado: 'preparado' });
+    expect(preparado.status).toBe(200);
+    expect(preparado.body.estado).toBe('preparado');
+
+    const cancelado = await request(app)
+      .patch(`/pedidos/${pedidoId}/estado`)
+      .send({ estado: 'cancelado' });
+    expect(cancelado.status).toBe(200);
+    expect(cancelado.body.estado).toBe('cancelado');
+
+    // Al cancelar se debe haber restituido el stock original (5)
+    const productoRow = testDb.db
+      .prepare('SELECT stock FROM productos WHERE id = ?')
+      .get('prod-poncho') as { stock: number };
+    expect(productoRow.stock).toBe(5);
+
+    // Desde cancelado no se puede pasar a entregado
+    const invalido = await request(app)
+      .patch(`/pedidos/${pedidoId}/estado`)
+      .send({ estado: 'entregado' });
+    expect(invalido.status).toBe(409);
+    expect(invalido.body).toEqual({
+      error: 'Transición de estado no permitida: cancelado -> entregado',
+    });
+  });
 });
