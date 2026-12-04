@@ -31,6 +31,7 @@ export const crearPedidoBodySchema = z.object({
       invalid_type_error: 'El pedido no tiene productos',
     })
     .min(1, 'El pedido no tiene productos')
+    .max(50, 'El pedido supera el máximo de 50 productos')
     .refine(
       (items) => new Set(items.map((item) => item.productoId)).size === items.length,
       'No se permiten productos duplicados en el mismo pedido',

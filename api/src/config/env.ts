@@ -7,6 +7,7 @@ const envSchema = z.object({
   DB_USER: z.string().trim().min(1, 'DB_USER es obligatorio'),
   DB_PASSWORD: z.string().default(''),
   DB_NAME: z.string().trim().min(1).default('feria_andina'),
+  COOPERATIVA_TOKENS: z.string().default(''),
 });
 
 export type AppEnv = z.infer<typeof envSchema>;

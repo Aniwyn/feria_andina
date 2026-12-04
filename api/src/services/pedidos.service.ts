@@ -114,10 +114,13 @@ export class PedidosService {
     return pedido;
   }
 
-  async obtenerPedidoPorId(id: string): Promise<Pedido> {
+  async obtenerPedidoPorId(id: string, cooperativaSolicitanteId: string): Promise<Pedido> {
     const pedido = await this.repository.buscarPedidoPorId(id);
     if (!pedido) {
       throw new AppError('Pedido no encontrado', 404);
+    }
+    if (pedido.cooperativaId !== cooperativaSolicitanteId) {
+      throw new AppError('No tenés permiso para acceder a este pedido', 403);
     }
     return pedido;
   }
@@ -131,8 +134,12 @@ export class PedidosService {
     }
   }
 
-  async cambiarEstadoPedido(id: string, nuevoEstado: EstadoPedido): Promise<Pedido> {
-    const pedido = await this.obtenerPedidoPorId(id);
+  async cambiarEstadoPedido(
+    id: string,
+    nuevoEstado: EstadoPedido,
+    cooperativaSolicitanteId: string,
+  ): Promise<Pedido> {
+    const pedido = await this.obtenerPedidoPorId(id, cooperativaSolicitanteId);
 
     const permitidos = TRANSICIONES_VALIDAS[pedido.estado];
     if (!permitidos.includes(nuevoEstado)) {

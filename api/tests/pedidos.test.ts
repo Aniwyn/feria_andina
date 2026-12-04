@@ -1,6 +1,7 @@
 import request from 'supertest';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { createApp } from '../src/app.js';
+import { createMapTokenResolver } from '../src/middlewares/auth.js';
 import { PedidosRepository } from '../src/repositories/pedidos.repository.js';
 import { ProductosRepository } from '../src/repositories/productos.repository.js';
 import { PedidosService } from '../src/services/pedidos.service.js';
@@ -31,7 +32,11 @@ describe('POST /pedidos (integración con Supertest y base SQLite en memoria)', 
     const productosService = new ProductosService(productosRepository);
     const pedidosRepository = new PedidosRepository(testDb.client);
     const pedidosService = new PedidosService(pedidosRepository);
-    app = createApp({ productosService, pedidosService });
+    const tokenResolver = createMapTokenResolver({
+      'token-coop-quebrada': 'coop-quebrada',
+      'token-coop-puna': 'coop-puna',
+    });
+    app = createApp({ productosService, pedidosService, tokenResolver });
   });
 
   afterEach(() => {
@@ -159,7 +164,9 @@ describe('POST /pedidos (integración con Supertest y base SQLite en memoria)', 
       });
     const pedidoId = creado.body.id as string;
 
-    const consulta = await request(app).get(`/pedidos/${pedidoId}`);
+    const consulta = await request(app)
+      .get(`/pedidos/${pedidoId}`)
+      .set('Authorization', 'Bearer token-coop-quebrada');
     expect(consulta.status).toBe(200);
     expect(consulta.body).toMatchObject({
       id: pedidoId,
@@ -168,7 +175,9 @@ describe('POST /pedidos (integración con Supertest y base SQLite en memoria)', 
       total: 10000,
     });
 
-    const inexistente = await request(app).get('/pedidos/ped-no-existe');
+    const inexistente = await request(app)
+      .get('/pedidos/ped-no-existe')
+      .set('Authorization', 'Bearer token-coop-quebrada');
     expect(inexistente.status).toBe(404);
     expect(inexistente.body).toEqual({ error: 'Pedido no encontrado' });
   });
@@ -184,12 +193,14 @@ describe('POST /pedidos (integración con Supertest y base SQLite en memoria)', 
 
     const preparado = await request(app)
       .patch(`/pedidos/${pedidoId}/estado`)
+      .set('Authorization', 'Bearer token-coop-quebrada')
       .send({ estado: 'preparado' });
     expect(preparado.status).toBe(200);
     expect(preparado.body.estado).toBe('preparado');
 
     const cancelado = await request(app)
       .patch(`/pedidos/${pedidoId}/estado`)
+      .set('Authorization', 'Bearer token-coop-quebrada')
       .send({ estado: 'cancelado' });
     expect(cancelado.status).toBe(200);
     expect(cancelado.body.estado).toBe('cancelado');
@@ -203,6 +214,7 @@ describe('POST /pedidos (integración con Supertest y base SQLite en memoria)', 
     // Desde cancelado no se puede pasar a entregado
     const invalido = await request(app)
       .patch(`/pedidos/${pedidoId}/estado`)
+      .set('Authorization', 'Bearer token-coop-quebrada')
       .send({ estado: 'entregado' });
     expect(invalido.status).toBe(409);
     expect(invalido.body).toEqual({

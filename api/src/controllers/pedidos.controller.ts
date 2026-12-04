@@ -29,8 +29,19 @@ export class PedidosController {
     }
   };
 
+  private obtenerCooperativaAutenticada(res: Response): string | null {
+    const valor: unknown = res.locals.cooperativaAutenticadaId;
+    return typeof valor === 'string' && valor.length > 0 ? valor : null;
+  }
+
   obtenerPorId = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const cooperativaSolicitanteId = this.obtenerCooperativaAutenticada(res);
+      if (!cooperativaSolicitanteId) {
+        res.status(401).json({ error: 'Autenticación requerida' });
+        return;
+      }
+
       const parsedParams = pedidoIdParamsSchema.safeParse(req.params);
       if (!parsedParams.success) {
         const mensaje = parsedParams.error.issues[0]?.message ?? 'ID de pedido inválido';
@@ -38,7 +49,10 @@ export class PedidosController {
         return;
       }
 
-      const pedido = await this.service.obtenerPedidoPorId(parsedParams.data.id);
+      const pedido = await this.service.obtenerPedidoPorId(
+        parsedParams.data.id,
+        cooperativaSolicitanteId,
+      );
       res.status(200).json(pedido);
     } catch (error) {
       next(error);
@@ -47,6 +61,12 @@ export class PedidosController {
 
   actualizarEstado = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
+      const cooperativaSolicitanteId = this.obtenerCooperativaAutenticada(res);
+      if (!cooperativaSolicitanteId) {
+        res.status(401).json({ error: 'Autenticación requerida' });
+        return;
+      }
+
       const parsedParams = pedidoIdParamsSchema.safeParse(req.params);
       if (!parsedParams.success) {
         const mensaje = parsedParams.error.issues[0]?.message ?? 'ID de pedido inválido';
@@ -64,6 +84,7 @@ export class PedidosController {
       const pedido = await this.service.cambiarEstadoPedido(
         parsedParams.data.id,
         parsedBody.data.estado,
+        cooperativaSolicitanteId,
       );
       res.status(200).json(pedido);
     } catch (error) {
