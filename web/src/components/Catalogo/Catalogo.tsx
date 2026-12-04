@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { cargarCatalogo } from '../../store/catalogoSlice';
 import { TarjetaProducto } from '../TarjetaProducto/TarjetaProducto';
@@ -8,19 +8,28 @@ export interface CatalogoProps {
   cooperativaId: string;
 }
 
+/**
+ * Muestra el catálogo paginado de una cooperativa usando el slice `catalogo` de Redux.
+ */
 export function Catalogo({ cooperativaId }: CatalogoProps) {
   const dispatch = useAppDispatch();
-  const { items, estado, error, porPagina } = useAppSelector((state) => state.catalogo);
-  const [paginacion, setPaginacion] = useState({ cooperativaId, pagina: 1 });
+  const { items, estado, error, pagina, porPagina } = useAppSelector((state) => state.catalogo);
+  const solicitudActivaRef = useRef<{ abort: () => void } | null>(null);
 
-  const pagina = paginacion.cooperativaId === cooperativaId ? paginacion.pagina : 1;
+  const solicitarPagina = (numeroPagina: number) => {
+    solicitudActivaRef.current?.abort();
+    const promesa = dispatch(cargarCatalogo({ cooperativaId, pagina: numeroPagina }));
+    solicitudActivaRef.current = promesa;
+  };
 
   useEffect(() => {
-    const promesa = dispatch(cargarCatalogo({ cooperativaId, pagina }));
+    const promesa = dispatch(cargarCatalogo({ cooperativaId, pagina: 1 }));
+    solicitudActivaRef.current = promesa;
     return () => {
       promesa.abort();
+      solicitudActivaRef.current = null;
     };
-  }, [dispatch, cooperativaId, pagina]);
+  }, [dispatch, cooperativaId]);
 
   const hayPaginaSiguiente = items.length === porPagina;
 
@@ -61,9 +70,7 @@ export function Catalogo({ cooperativaId }: CatalogoProps) {
               type="button"
               className={styles.botonPagina}
               disabled={pagina === 1}
-              onClick={() =>
-                setPaginacion({ cooperativaId, pagina: Math.max(1, pagina - 1) })
-              }
+              onClick={() => solicitarPagina(Math.max(1, pagina - 1))}
             >
               Anterior
             </button>
@@ -72,7 +79,7 @@ export function Catalogo({ cooperativaId }: CatalogoProps) {
               type="button"
               className={styles.botonPagina}
               disabled={!hayPaginaSiguiente}
-              onClick={() => setPaginacion({ cooperativaId, pagina: pagina + 1 })}
+              onClick={() => solicitarPagina(pagina + 1)}
             >
               Siguiente
             </button>

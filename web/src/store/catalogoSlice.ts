@@ -48,8 +48,10 @@ const catalogoSlice = createSlice({
   reducers: {},
   extraReducers: (builder) => {
     builder
-      .addCase(cargarCatalogo.pending, (state) => {
+      .addCase(cargarCatalogo.pending, (state, action) => {
         state.estado = 'cargando';
+        state.pagina = action.meta.arg.pagina ?? 1;
+        state.cooperativaId = action.meta.arg.cooperativaId;
         state.error = null;
       })
       .addCase(cargarCatalogo.fulfilled, (state, action) => {
