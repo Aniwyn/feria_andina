@@ -7,7 +7,7 @@ describe('calcularTotalPedido (regla de descuentos y totales con casos borde)', 
   });
 
   it('respeta el límite inferior de descuento (0) y sin descuento definido', () => {
-    expect(calcularTotalPedido([{ precioUnitario: 1500, cantidad: 2, descuento: 0 }])).toBe(9999);
+    expect(calcularTotalPedido([{ precioUnitario: 1500, cantidad: 2, descuento: 0 }])).toBe(3000);
     expect(calcularTotalPedido([{ precioUnitario: 1500, cantidad: 2 }])).toBe(3000);
   });
 
