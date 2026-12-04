@@ -19,11 +19,43 @@
   - En la primera corrida del Paso 1 (`34/34` tests, **56.15 %** líneas global): `src/domain/totales.ts` y todo el módulo `productos` alcanzaron **100 %**, pero la cobertura reveló que **no estaban probados** `obtenerPedidoPorId` y `cambiarEstadoPedido` en `pedidos.service.ts` (`57.26 %`), sus handlers en `pedidos.controller.ts` (`39.65 %`), `buscarPedidoPorId`/`actualizarEstadoPedido` en `pedidos.repository.ts` (`65 %`), las ramas de cooperativa/producto inactivo, ni los módulos de arranque/infraestructura (`server.ts`, `config/env.ts`, `db/mysql.ts`).
   - Tras sumar los tests de caracterización (`f15800b`) y los de seguridad (`9de94fe`), la suite llegó a **40/40 tests** y la cobertura subió a **71.85 %** líneas global (`pedidos.service.ts` **95.45 %**, `pedidos.repository.ts` **97.5 %**), quedando pendientes solo `server.ts`, `config/env.ts`, `db/mysql.ts`, `parseCooperativaTokens` y las ramas de cooperativa/producto inactivo.
 
+```text
+ % Coverage report from v8 (corrida final · 40/40 tests)
+-------------------|---------|----------|---------|---------|-------------------
+File               | % Stmts | % Branch | % Funcs | % Lines | Uncovered Line #s
+-------------------|---------|----------|---------|---------|-------------------
+All files          |   71.85 |    85.41 |   86.27 |   71.85 |
+ src/app.ts        |   96.42 |      100 |     100 |   96.42 | 40
+ src/server.ts     |       0 |        0 |       0 |       0 | 1-34
+ src/config/env.ts |       0 |        0 |       0 |       0 | 1-27
+ src/db/mysql.ts   |       0 |        0 |       0 |       0 | 1-48
+ src/domain/       |     100 |      100 |     100 |     100 |
+  totales.ts       |     100 |      100 |     100 |     100 |
+ src/controllers/  |   81.44 |    72.41 |     100 |   81.44 |
+  pedidos.ctrl.ts  |   76.31 |    66.66 |     100 |   76.31 | ...68,72-75,79-82
+  productos.ctrl   |     100 |     87.5 |     100 |     100 | 16
+ src/middlewares/  |   69.44 |    84.21 |      80 |   69.44 |
+  auth.ts          |   62.06 |    81.25 |      75 |   62.06 | 29,37-54,70-72
+  errorHandler.ts  |     100 |      100 |     100 |     100 |
+ src/repositories/ |   97.93 |     90.9 |     100 |   97.93 |
+  pedidos.repo.ts  |    97.5 |    88.23 |     100 |    97.5 | 55,82-83
+  productos.repo   |     100 |      100 |     100 |     100 |
+ src/routes/       |     100 |      100 |     100 |     100 |
+ src/services/     |   96.05 |     92.5 |     100 |   96.05 |
+  pedidos.svc.ts   |   95.45 |    91.66 |     100 |   95.45 | 38-39,52-53,61-62
+  productos.svc.ts |     100 |      100 |     100 |     100 |
+ src/validations/  |     100 |      100 |      50 |     100 |
+-------------------|---------|----------|---------|---------|-------------------
+```
+
 ## Refactors
+Diagnóstico previo de **3 code smells** en `api/src/services/pedidos.service.ts` (2 refactorizados en commits separados y 1 documentado para la siguiente iteración transaccional):
+
 | Smell | Archivo | Commit |
 | --- | --- | --- |
-| `Long Method` / mezcla de responsabilidades en `crearPedido` (validación de cooperativa, ítems, stock y persistencia en un solo bloque) → extraídos `validarCooperativaActiva` y `validarYPrepararItems` | `api/src/services/pedidos.service.ts` | [`5f64122`](https://github.com/Aniwyn/feria_andina/commit/5f64122) |
-| `Conditional Complexity` con flag mutable (`let transicionValida = false` + cadena `if/else if`) y restitución de stock incrustada en `cambiarEstadoPedido` → reemplazado por mapa declarativo `TRANSICIONES_VALIDAS` y extraído `restituirStockPedido` | `api/src/services/pedidos.service.ts` | [`0a2e57a`](https://github.com/Aniwyn/feria_andina/commit/0a2e57a) |
+| 1. `Long Method` / mezcla de responsabilidades en `crearPedido` (validación de cooperativa, ítems, stock y persistencia en un solo bloque) → extraídos `validarCooperativaActiva` y `validarYPrepararItems` | `api/src/services/pedidos.service.ts` | [`5f64122`](https://github.com/Aniwyn/feria_andina/commit/5f64122) |
+| 2. `Conditional Complexity` con flag mutable (`let transicionValida = false` + cadena `if/else if`) y restitución de stock incrustada en `cambiarEstadoPedido` → reemplazado por mapa declarativo `TRANSICIONES_VALIDAS` y extraído `restituirStockPedido` | `api/src/services/pedidos.service.ts` | [`0a2e57a`](https://github.com/Aniwyn/feria_andina/commit/0a2e57a) |
+| 3. `N+1 Queries` / actualización secuencial de stock en bucle sin transacción atómica (`validarYPrepararItems` y `restituirStockPedido` ejecutan consultas por cada ítem) | `api/src/services/pedidos.service.ts` | *Identificado y diferido* (requiere soporte de transacciones en `SqlClient` para MySQL) |
 
 ## Code review (PR: [compare M3 `5798c39...0b9a465`](https://github.com/Aniwyn/feria_andina/compare/5798c39...0b9a465))
 | Comentario de la IA | Veredicto | Motivo |
