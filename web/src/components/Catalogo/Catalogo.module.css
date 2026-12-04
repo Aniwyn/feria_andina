@@ -1,0 +1,60 @@
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 1.5rem;
+}
+
+.titulo {
+  margin: 0;
+  font-size: 1.5rem;
+  color: #2b2118;
+}
+
+.grilla {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 1rem;
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.estado {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background-color: #f6f3ee;
+  color: #4a433b;
+}
+
+.error {
+  margin: 0;
+  padding: 1rem;
+  border-radius: 0.5rem;
+  background-color: #fdecec;
+  color: #9e1c1c;
+}
+
+.paginacion {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 0.75rem;
+}
+
+.botonPagina {
+  padding: 0.45rem 0.9rem;
+  border: 1px solid #c5bbae;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+  color: #2b2118;
+  cursor: pointer;
+}
+
+.botonPagina:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
