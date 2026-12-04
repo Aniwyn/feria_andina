@@ -26,6 +26,8 @@ export function createMysqlClient(env: AppEnv): MysqlClientHandle {
     waitForConnections: true,
     connectionLimit: 10,
     decimalNumbers: true,
+    allowPublicKeyRetrieval: env.DB_ALLOW_PUBLIC_KEY_RETRIEVAL,
+    ...(env.DB_SSL ? { ssl: { rejectUnauthorized: false } } : {}),
   });
 
   const client: SqlClient = {
