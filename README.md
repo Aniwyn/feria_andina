@@ -130,7 +130,11 @@ Por decisión de producto, quedaron explícitamente fuera de esta primera entreg
 
 ## Documentación y bitácoras
 
+- **Plan de trabajo y backlog:** [`docs/plan.md`](docs/plan.md)
 - **Contrato OpenAPI 3.1:** [`docs/openapi.yaml`](docs/openapi.yaml)
+- **Bitácora de prompts y decisiones:** [`docs/bitacora.md`](docs/bitacora.md)
+- **Medición de impacto de la IA:** [`docs/impacto.md`](docs/impacto.md)
+- **Cheatsheet del equipo:** [`docs/cheatsheet.md`](docs/cheatsheet.md)
 - **Historial de versiones:** [`CHANGELOG.md`](CHANGELOG.md)
 - **Guía de IA:** [`AGENTS.md`](AGENTS.md)
-- **Bitácoras:** [M1](docs/comparativa-m1.md) · [M2](docs/bitacora-m2.md) · [M3](docs/bitacora-m3.md) · [M4](docs/bitacora-m4.md) · [M5](docs/bitacora-m5.md) · [M6 (MVP final)](docs/bitacora-m6.md)
+- **Bitácoras por módulo:** [M1](docs/comparativa-m1.md) · [M2](docs/bitacora-m2.md) · [M3](docs/bitacora-m3.md) · [M4](docs/bitacora-m4.md) · [M5](docs/bitacora-m5.md) · [M6](docs/bitacora-m6.md)
