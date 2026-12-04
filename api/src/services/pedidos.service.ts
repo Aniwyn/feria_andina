@@ -5,6 +5,13 @@ import type { EstadoPedido, Pedido, PedidoItem } from '../models/pedidos.types.j
 import type { PedidosRepository } from '../repositories/pedidos.repository.js';
 import type { CrearPedidoInput } from '../validations/pedidos.schema.js';
 
+const TRANSICIONES_VALIDAS: Readonly<Record<EstadoPedido, readonly EstadoPedido[]>> = {
+  pendiente: ['preparado', 'cancelado'],
+  preparado: ['entregado', 'cancelado'],
+  entregado: [],
+  cancelado: [],
+};
+
 interface DescuentoStock {
   productoId: string;
   nuevoStock: number;
@@ -115,23 +122,20 @@ export class PedidosService {
     return pedido;
   }
 
+  private async restituirStockPedido(items: readonly PedidoItem[]): Promise<void> {
+    for (const item of items) {
+      const producto = await this.repository.buscarProductoPorId(item.productoId);
+      if (producto) {
+        await this.repository.actualizarStockProducto(producto.id, producto.stock + item.cantidad);
+      }
+    }
+  }
+
   async cambiarEstadoPedido(id: string, nuevoEstado: EstadoPedido): Promise<Pedido> {
-    const pedido = await this.repository.buscarPedidoPorId(id);
-    if (!pedido) {
-      throw new AppError('Pedido no encontrado', 404);
-    }
+    const pedido = await this.obtenerPedidoPorId(id);
 
-    let transicionValida = false;
-    if (pedido.estado === 'pendiente' && (nuevoEstado === 'preparado' || nuevoEstado === 'cancelado')) {
-      transicionValida = true;
-    } else if (
-      pedido.estado === 'preparado' &&
-      (nuevoEstado === 'entregado' || nuevoEstado === 'cancelado')
-    ) {
-      transicionValida = true;
-    }
-
-    if (!transicionValida) {
+    const permitidos = TRANSICIONES_VALIDAS[pedido.estado];
+    if (!permitidos.includes(nuevoEstado)) {
       throw new AppError(
         `Transición de estado no permitida: ${pedido.estado} -> ${nuevoEstado}`,
         409,
@@ -139,15 +143,7 @@ export class PedidosService {
     }
 
     if (nuevoEstado === 'cancelado') {
-      for (const item of pedido.items) {
-        const producto = await this.repository.buscarProductoPorId(item.productoId);
-        if (producto) {
-          await this.repository.actualizarStockProducto(
-            producto.id,
-            producto.stock + item.cantidad,
-          );
-        }
-      }
+      await this.restituirStockPedido(pedido.items);
     }
 
     const actualizadoEn = new Date().toISOString();
