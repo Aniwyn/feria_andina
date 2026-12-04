@@ -6,6 +6,20 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [1.0.0] - 2026-12-04
+
+### Added
+- **RF1 · Autenticación y roles (`api/` y `web/`):** endpoints `POST /auth/login`, `GET /auth/me` y `GET /cooperativas`; tabla `usuarios` con contraseñas hasheadas en `scrypt` + tokens Bearer firmados con `HMAC-SHA256` (`AUTH_SECRET`); roles `cooperativa` y `comprador`; pantalla `LoginForm` con accesos rápidos demo.
+- **RF2 · ABM de productos con stock:** endpoints `POST /productos`, `PUT /productos/:id` y `DELETE /productos/:id` (baja lógica) con control de propiedad por cooperativa (`403` ante accesos cruzados) y pantalla mobile-first `GestionProductos`.
+- **RF3 · Armado y confirmación de pedidos en el front:** `carritoSlice` en Redux Toolkit y componente `CarritoPedido` con selector de cooperativa, tope por stock disponible y manejo de error `409`.
+- **RF4 · Gestión de estados de pedidos:** `GET /pedidos` aislado por usuario/cooperativa, flujo `recibido → preparado → entregado` (y `cancelado` con restitución de stock) y vista táctil `GestionPedidos`.
+- **RF5 · Panel de ventas:** endpoint `GET /reportes/ventas` con SQL parametrizado agrupado por producto y por mes (excluyendo cancelados y filtrado por cooperativa) y componente responsive `PanelVentas` con filtro mensual y barras proporcionales.
+- **Seed y documentación MVP:** script `npm run db:seed` (`api/src/scripts/seed.ts`), OpenAPI 3.1 completo (`docs/openapi.yaml`), `README.md` con guía de recorrido en vivo y sección de próximos pasos, y `docs/bitacora-m6.md`.
+- **Tests:** suite integral `api/tests/mvp.test.ts` (43 tests totales en `api/`) y tests con Testing Library para `CarritoPedido` y `PanelVentas` (8 tests totales en `web/`).
+
+### Changed
+- El estado inicial de los pedidos pasó de `pendiente` a `recibido` para alinear el flujo con el requerimiento RF4 (`recibido → preparado → entregado`).
+
 ## [0.2.0] - 2026-12-04
 
 ### Added
