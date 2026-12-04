@@ -18,5 +18,14 @@ export function errorHandler(
     return;
   }
 
+  if (err instanceof SyntaxError && 'body' in err) {
+    res.status(400).json({ error: 'JSON inválido en el cuerpo de la solicitud' });
+    return;
+  }
+
+  if (process.env.NODE_ENV !== 'test') {
+    console.error('[API Error]', err);
+  }
+
   res.status(500).json({ error: 'Error interno del servidor' });
 }
