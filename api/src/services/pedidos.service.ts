@@ -5,6 +5,16 @@ import type { EstadoPedido, Pedido, PedidoItem } from '../models/pedidos.types.j
 import type { PedidosRepository } from '../repositories/pedidos.repository.js';
 import type { CrearPedidoInput } from '../validations/pedidos.schema.js';
 
+interface DescuentoStock {
+  productoId: string;
+  nuevoStock: number;
+}
+
+interface ItemsPreparados {
+  items: PedidoItem[];
+  descuentosStock: DescuentoStock[];
+}
+
 export class PedidosService {
   private readonly repository: PedidosRepository;
 
@@ -12,24 +22,29 @@ export class PedidosService {
     this.repository = repository;
   }
 
-  async crearPedido(input: CrearPedidoInput): Promise<Pedido> {
-    const cooperativa = await this.repository.buscarCooperativaPorId(input.cooperativaId);
+  private async validarCooperativaActiva(cooperativaId: string): Promise<void> {
+    const cooperativa = await this.repository.buscarCooperativaPorId(cooperativaId);
     if (!cooperativa) {
       throw new AppError('Cooperativa no encontrada', 404);
     }
     if (!cooperativa.activa) {
       throw new AppError('La cooperativa no está activa para recibir pedidos', 409);
     }
+  }
 
-    const itemsPreparados: PedidoItem[] = [];
-    const descuentosStock: Array<{ productoId: string; nuevoStock: number }> = [];
+  private async validarYPrepararItems(
+    cooperativaId: string,
+    itemsInput: CrearPedidoInput['items'],
+  ): Promise<ItemsPreparados> {
+    const items: PedidoItem[] = [];
+    const descuentosStock: DescuentoStock[] = [];
 
-    for (const itemInput of input.items) {
+    for (const itemInput of itemsInput) {
       const producto = await this.repository.buscarProductoPorId(itemInput.productoId);
       if (!producto) {
         throw new AppError(`Producto no encontrado: ${itemInput.productoId}`, 404);
       }
-      if (producto.cooperativaId !== input.cooperativaId) {
+      if (producto.cooperativaId !== cooperativaId) {
         throw new AppError(
           `El producto ${itemInput.productoId} no pertenece a la cooperativa indicada`,
           400,
@@ -42,7 +57,7 @@ export class PedidosService {
         throw new AppError(`Stock insuficiente para el producto ${itemInput.productoId}`, 409);
       }
 
-      itemsPreparados.push({
+      items.push({
         id: randomUUID(),
         productoId: producto.id,
         cantidad: itemInput.cantidad,
@@ -55,8 +70,18 @@ export class PedidosService {
       });
     }
 
+    return { items, descuentosStock };
+  }
+
+  async crearPedido(input: CrearPedidoInput): Promise<Pedido> {
+    await this.validarCooperativaActiva(input.cooperativaId);
+    const { items, descuentosStock } = await this.validarYPrepararItems(
+      input.cooperativaId,
+      input.items,
+    );
+
     const total = calcularTotalPedido(
-      itemsPreparados.map((item) => ({
+      items.map((item) => ({
         precioUnitario: item.precioUnitario,
         cantidad: item.cantidad,
         descuento: item.descuento,
@@ -71,7 +96,7 @@ export class PedidosService {
       total,
       creadoEn: ahora,
       actualizadoEn: ahora,
-      items: itemsPreparados,
+      items,
     };
 
     for (const cambio of descuentosStock) {
