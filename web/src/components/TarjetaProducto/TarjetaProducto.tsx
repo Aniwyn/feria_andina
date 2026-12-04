@@ -4,9 +4,10 @@ import styles from './TarjetaProducto.module.css';
 
 export interface TarjetaProductoProps {
   producto: ProductoCatalogo;
+  onAgregar?: (producto: ProductoCatalogo) => void;
 }
 
-export function TarjetaProducto({ producto }: TarjetaProductoProps) {
+export function TarjetaProducto({ producto, onAgregar }: TarjetaProductoProps) {
   const sinStock = producto.stock === 0;
 
   return (
@@ -19,6 +20,15 @@ export function TarjetaProducto({ producto }: TarjetaProductoProps) {
         <p className={styles.sinStock}>Sin stock</p>
       ) : (
         <p className={styles.stock}>Stock: {producto.stock}</p>
+      )}
+      {onAgregar && !sinStock && (
+        <button
+          type="button"
+          className={styles.botonAgregar}
+          onClick={() => onAgregar(producto)}
+        >
+          Agregar al pedido
+        </button>
       )}
     </article>
   );

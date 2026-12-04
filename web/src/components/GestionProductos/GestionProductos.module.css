@@ -1,0 +1,131 @@
+.seccion {
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.tarjetaForm {
+  padding: 1.25rem;
+  border: 1px solid #d9d2c5;
+  border-radius: 0.9rem;
+  background-color: #ffffff;
+}
+
+.titulo {
+  margin: 0 0 0.85rem;
+  font-size: 1.2rem;
+}
+
+.gridForm {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 0.8rem;
+}
+
+@media (min-width: 640px) {
+  .gridForm {
+    grid-template-columns: 2fr 1fr 1fr auto;
+    align-items: end;
+  }
+}
+
+.campo {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  font-size: 0.88rem;
+  font-weight: 600;
+}
+
+.input {
+  min-height: 44px;
+  padding: 0.55rem 0.7rem;
+  border: 1px solid #c5bbae;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+}
+
+.botonPrimario {
+  min-height: 44px;
+  padding: 0.6rem 1.1rem;
+  border: none;
+  border-radius: 0.55rem;
+  background-color: #1f5c3a;
+  color: #ffffff;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.lista {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 0.75rem;
+}
+
+.fila {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 1rem;
+  border: 1px solid #d9d2c5;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+}
+
+.acciones {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.inputChico {
+  width: 96px;
+  min-height: 40px;
+  padding: 0.4rem 0.55rem;
+  border: 1px solid #c5bbae;
+  border-radius: 0.45rem;
+}
+
+.botonSecundario {
+  min-height: 40px;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid #c5bbae;
+  border-radius: 0.5rem;
+  background-color: #faf7f2;
+  color: #2b2118;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botonPeligro {
+  min-height: 40px;
+  padding: 0.45rem 0.8rem;
+  border: 1px solid #e0b4b4;
+  border-radius: 0.5rem;
+  background-color: #fff5f5;
+  color: #9e1c1c;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.mensaje {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background-color: #e8f5ee;
+  color: #15462b;
+}
+
+.error {
+  margin: 0;
+  padding: 0.75rem;
+  border-radius: 0.5rem;
+  background-color: #fdecec;
+  color: #9e1c1c;
+}

@@ -1,11 +1,13 @@
 .tarjeta {
   display: flex;
   flex-direction: column;
-  gap: 0.5rem;
+  justify-content: space-between;
+  gap: 0.6rem;
   padding: 1rem;
   border: 1px solid #d9d2c5;
   border-radius: 0.75rem;
   background-color: #ffffff;
+  box-shadow: 0 1px 2px rgba(35, 28, 22, 0.05);
 }
 
 .nombre {
@@ -39,4 +41,20 @@
   font-size: 0.9rem;
   font-weight: 600;
   color: #a62626;
+}
+
+.botonAgregar {
+  margin-top: 0.35rem;
+  min-height: 44px;
+  padding: 0.55rem 0.9rem;
+  border: none;
+  border-radius: 0.55rem;
+  background-color: #8c3b20;
+  color: #ffffff;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.botonAgregar:hover {
+  background-color: #743019;
 }

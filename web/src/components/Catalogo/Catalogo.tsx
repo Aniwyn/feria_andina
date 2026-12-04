@@ -1,17 +1,19 @@
 import { useEffect, useRef } from 'react';
 import { useAppDispatch, useAppSelector } from '../../hooks/redux';
 import { cargarCatalogo } from '../../store/catalogoSlice';
+import type { ProductoCatalogo } from '../../types/producto';
 import { TarjetaProducto } from '../TarjetaProducto/TarjetaProducto';
 import styles from './Catalogo.module.css';
 
 export interface CatalogoProps {
   cooperativaId: string;
+  onAgregarAlCarrito?: (producto: ProductoCatalogo) => void;
 }
 
 /**
  * Muestra el catálogo paginado de una cooperativa usando el slice `catalogo` de Redux.
  */
-export function Catalogo({ cooperativaId }: CatalogoProps) {
+export function Catalogo({ cooperativaId, onAgregarAlCarrito }: CatalogoProps) {
   const dispatch = useAppDispatch();
   const { items, estado, error, pagina, porPagina } = useAppSelector((state) => state.catalogo);
   const solicitudActivaRef = useRef<{ abort: () => void } | null>(null);
@@ -60,7 +62,7 @@ export function Catalogo({ cooperativaId }: CatalogoProps) {
           <ul className={styles.grilla} aria-label="Listado de productos">
             {items.map((producto) => (
               <li key={producto.id}>
-                <TarjetaProducto producto={producto} />
+                <TarjetaProducto producto={producto} onAgregar={onAgregarAlCarrito} />
               </li>
             ))}
           </ul>

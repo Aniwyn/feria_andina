@@ -1,8 +1,12 @@
 import { combineReducers, configureStore } from '@reduxjs/toolkit';
+import { authReducer } from './authSlice';
+import { carritoReducer } from './carritoSlice';
 import { catalogoReducer } from './catalogoSlice';
 
 const rootReducer = combineReducers({
+  auth: authReducer,
   catalogo: catalogoReducer,
+  carrito: carritoReducer,
 });
 
 export type RootState = ReturnType<typeof rootReducer>;

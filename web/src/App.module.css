@@ -1,0 +1,126 @@
+.app {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 10;
+  background-color: #2b2118;
+  color: #faf7f2;
+  padding: 0.85rem 1rem;
+}
+
+.headerInner {
+  max-width: 1040px;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.marca {
+  margin: 0;
+  font-size: 1.2rem;
+  letter-spacing: 0.01em;
+}
+
+.usuarioBar {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.9rem;
+}
+
+.rolBadge {
+  padding: 0.2rem 0.55rem;
+  border-radius: 999px;
+  background-color: #8c3b20;
+  color: #ffffff;
+  font-size: 0.78rem;
+  font-weight: 700;
+  text-transform: uppercase;
+}
+
+.botonHeader {
+  min-height: 36px;
+  padding: 0.35rem 0.75rem;
+  border: 1px solid #d9d2c5;
+  border-radius: 0.45rem;
+  background-color: transparent;
+  color: #faf7f2;
+  cursor: pointer;
+}
+
+.main {
+  flex: 1;
+  width: 100%;
+  max-width: 1040px;
+  margin: 0 auto;
+  padding: 1rem;
+  display: flex;
+  flex-direction: column;
+  gap: 1.25rem;
+}
+
+.tabs {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.tab {
+  flex: 1 1 110px;
+  min-height: 44px;
+  padding: 0.55rem 0.85rem;
+  border: 1px solid #c5bbae;
+  border-radius: 0.6rem;
+  background-color: #ffffff;
+  color: #2b2118;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.tabActiva {
+  border-color: #1f5c3a;
+  background-color: #1f5c3a;
+  color: #ffffff;
+}
+
+.selectorCoop {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.65rem;
+  padding: 0.85rem 1rem;
+  border: 1px solid #d9d2c5;
+  border-radius: 0.75rem;
+  background-color: #ffffff;
+  font-weight: 600;
+}
+
+.select {
+  min-height: 42px;
+  padding: 0.45rem 0.7rem;
+  border: 1px solid #c5bbae;
+  border-radius: 0.5rem;
+  background-color: #faf7f2;
+}
+
+.layoutComprador {
+  display: grid;
+  grid-template-columns: 1fr;
+  gap: 1.25rem;
+}
+
+@media (min-width: 860px) {
+  .layoutComprador {
+    grid-template-columns: 2fr 1fr;
+    align-items: start;
+  }
+}
