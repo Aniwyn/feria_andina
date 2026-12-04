@@ -14,7 +14,7 @@ Implementar un nuevo endpoint REST en `api/` cumpliendo exactamente el contrato 
 ## Contexto
 - Reglas y stack del proyecto: `AGENTS.md`.
 - Contrato de la API: `docs/api-pedidos.md` (verificar método, ruta, body, códigos HTTP y formato de error `{ error: string }`).
-- Archivos existentes en `api/src/` (tipos, middlewares de error, esquemas Zod y rutas ya implementadas).
+- Archivos existentes en `api/src/` (por ejemplo `api/src/models/pedidos.types.ts`, `api/src/validations/pedidos.schema.ts`, `api/src/middlewares/errorHandler.ts` y `api/tests/pedidos.test.ts`).
 
 ## Restricciones
 - TypeScript con `strict: true`; prohibido usar `any`, `@ts-ignore` o `@ts-nocheck`.
@@ -61,7 +61,9 @@ it('rechaza un pedido cuando no hay stock suficiente', async () => {
   });
 
   expect(res.status).toBe(409);
-  expect(res.body).toEqual({ error: 'Stock insuficiente' });
+  expect(res.body).toEqual({
+    error: 'Stock insuficiente para el producto prod-sin-stock',
+  });
 });
 ```
 
