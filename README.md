@@ -61,12 +61,13 @@ INSERT INTO productos (id, cooperativa_id, nombre, precio_unitario, stock, activ
 Copiar las plantillas `.env.example` (nunca commitear archivos `.env` reales):
 
 ```bash
-# Backend
+# Linux / macOS / PowerShell
 cp api/.env.example api/.env
-
-# Frontend
 cp web/.env.example web/.env
 ```
+*(En Windows `cmd.exe`, usar `copy api\.env.example api\.env` y `copy web\.env.example web\.env`.)*
+
+> **Importante para levantar `api/` contra MySQL 8 local:** editá `api/.env` con tu `DB_USER` y `DB_PASSWORD` reales, verificá que `DB_PORT` coincida con tu servidor (por defecto `3306`) y, si tu MySQL local usa `caching_sha2_password` sin TLS, habilitá `DB_ALLOW_PUBLIC_KEY_RETRIEVAL=true` (o `DB_SSL=true`). Para ejecutar solo los tests (`npm run check`), no es necesario configurar ni levantar MySQL.
 
 Variables de `api/.env`:
 

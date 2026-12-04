@@ -103,6 +103,15 @@ paths:
                 descuentoFueraDeRango:
                   value:
                     error: El descuento debe estar entre 0 y 1
+                productosDuplicados:
+                  value:
+                    error: No se permiten productos duplicados en el mismo pedido
+                maximoItems:
+                  value:
+                    error: El pedido supera el máximo de 50 productos
+                jsonMalFormado:
+                  value:
+                    error: JSON inválido en el cuerpo de la solicitud
                 productoOtraCooperativa:
                   value:
                     error: El producto prod-otra-coop no pertenece a la cooperativa indicada
@@ -133,7 +142,10 @@ paths:
     get:
       tags: [Pedidos]
       summary: Consultar un pedido por ID
-      description: Requiere autenticación Bearer de la cooperativa dueña del pedido.
+      description: >
+        Requiere autenticación Bearer de la cooperativa dueña del pedido.
+        El middleware de autenticación (401) se evalúa antes de validar parámetros (400),
+        y la existencia del pedido (404) antes del control de propiedad (403).
       operationId: obtenerPedidoPorId
       security:
         - bearerAuth: []
@@ -188,8 +200,9 @@ paths:
       tags: [Pedidos]
       summary: Actualizar el estado de un pedido
       description: >
-        Requiere autenticación Bearer de la cooperativa dueña. Valida transiciones
-        permitidas (pendiente -> preparado|cancelado; preparado -> entregado|cancelado)
+        Requiere autenticación Bearer de la cooperativa dueña (evaluada antes que la
+        validación del body). Valida transiciones permitidas
+        (pendiente -> preparado|cancelado; preparado -> entregado|cancelado)
         y restituye stock si el pedido pasa a cancelado.
       operationId: actualizarEstadoPedido
       security:
@@ -349,8 +362,10 @@ components:
           example: coop-quebrada
         items:
           type: array
+          description: Lista de productos del pedido sin `productoId` repetidos (1 a 50 ítems)
           minItems: 1
           maxItems: 50
+          uniqueItems: true
           items:
             $ref: '#/components/schemas/ItemPedidoInput'
 
