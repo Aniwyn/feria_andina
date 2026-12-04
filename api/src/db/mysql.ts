@@ -3,6 +3,7 @@ import type { AppEnv } from '../config/env.js';
 
 export interface SqlClient {
   query<T extends Record<string, unknown>>(sql: string, params: readonly unknown[]): Promise<T[]>;
+  execute?(sql: string, params: readonly unknown[]): Promise<void>;
 }
 
 export interface MysqlClientHandle {
@@ -34,6 +35,9 @@ export function createMysqlClient(env: AppEnv): MysqlClientHandle {
     ): Promise<T[]> {
       const [rows] = await pool.query<RowDataPacket[]>(sql, [...params]);
       return rows as unknown as T[];
+    },
+    async execute(sql: string, params: readonly unknown[]): Promise<void> {
+      await pool.query(sql, [...params]);
     },
   };
 
