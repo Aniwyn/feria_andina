@@ -43,7 +43,7 @@ export const pedidoIdParamsSchema = z.object({
 });
 
 export const actualizarEstadoBodySchema = z.object({
-  estado: z.enum(['pendiente', 'preparado', 'entregado', 'cancelado'], {
+  estado: z.enum(['recibido', 'preparado', 'entregado', 'cancelado'], {
     errorMap: () => ({ message: 'Estado de pedido inválido' }),
   }),
 });

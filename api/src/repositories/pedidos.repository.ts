@@ -26,6 +26,7 @@ interface ProductoRow extends Record<string, unknown> {
 interface PedidoRow extends Record<string, unknown> {
   id: string;
   cooperativa_id: string;
+  comprador_id: string | null;
   estado: string;
   total: number | string;
   creado_en: string;
@@ -34,7 +35,9 @@ interface PedidoRow extends Record<string, unknown> {
 
 interface PedidoItemRow extends Record<string, unknown> {
   id: string;
+  pedido_id: string;
   producto_id: string;
+  producto_nombre: string | null;
   cantidad: number | string;
   precio_unitario: number | string;
   descuento: number | string;
@@ -53,6 +56,39 @@ export class PedidosRepository {
       return;
     }
     await this.db.query(sql, params);
+  }
+
+  private async cargarItemsDePedido(pedidoId: string): Promise<PedidoItem[]> {
+    const itemRows = await this.db.query<PedidoItemRow>(
+      `SELECT pi.id, pi.pedido_id, pi.producto_id, pr.nombre AS producto_nombre,
+              pi.cantidad, pi.precio_unitario, pi.descuento
+       FROM pedido_items pi
+       LEFT JOIN productos pr ON pr.id = pi.producto_id
+       WHERE pi.pedido_id = ?`,
+      [pedidoId],
+    );
+
+    return itemRows.map((item) => ({
+      id: String(item.id),
+      productoId: String(item.producto_id),
+      ...(item.producto_nombre ? { productoNombre: String(item.producto_nombre) } : {}),
+      cantidad: Number(item.cantidad),
+      precioUnitario: Number(item.precio_unitario),
+      descuento: Number(item.descuento),
+    }));
+  }
+
+  private mapearPedido(row: PedidoRow, items: PedidoItem[]): Pedido {
+    return {
+      id: String(row.id),
+      cooperativaId: String(row.cooperativa_id),
+      compradorId: row.comprador_id ? String(row.comprador_id) : null,
+      estado: row.estado as EstadoPedido,
+      total: Number(row.total),
+      creadoEn: String(row.creado_en),
+      actualizadoEn: String(row.actualizado_en),
+      items,
+    };
   }
 
   async buscarCooperativaPorId(id: string): Promise<Cooperativa | null> {
@@ -100,11 +136,12 @@ export class PedidosRepository {
 
   async guardarPedido(pedido: Pedido): Promise<void> {
     await this.runStatement(
-      `INSERT INTO pedidos (id, cooperativa_id, estado, total, creado_en, actualizado_en)
-       VALUES (?, ?, ?, ?, ?, ?)`,
+      `INSERT INTO pedidos (id, cooperativa_id, comprador_id, estado, total, creado_en, actualizado_en)
+       VALUES (?, ?, ?, ?, ?, ?, ?)`,
       [
         pedido.id,
         pedido.cooperativaId,
+        pedido.compradorId,
         pedido.estado,
         pedido.total,
         pedido.creadoEn,
@@ -130,7 +167,7 @@ export class PedidosRepository {
 
   async buscarPedidoPorId(id: string): Promise<Pedido | null> {
     const pedidoRows = await this.db.query<PedidoRow>(
-      `SELECT id, cooperativa_id, estado, total, creado_en, actualizado_en
+      `SELECT id, cooperativa_id, comprador_id, estado, total, creado_en, actualizado_en
        FROM pedidos
        WHERE id = ?`,
       [id],
@@ -140,30 +177,42 @@ export class PedidosRepository {
       return null;
     }
 
-    const itemRows = await this.db.query<PedidoItemRow>(
-      `SELECT id, producto_id, cantidad, precio_unitario, descuento
-       FROM pedido_items
-       WHERE pedido_id = ?`,
-      [id],
+    const items = await this.cargarItemsDePedido(id);
+    return this.mapearPedido(row, items);
+  }
+
+  async listarPedidosPorCooperativa(cooperativaId: string): Promise<Pedido[]> {
+    const pedidoRows = await this.db.query<PedidoRow>(
+      `SELECT id, cooperativa_id, comprador_id, estado, total, creado_en, actualizado_en
+       FROM pedidos
+       WHERE cooperativa_id = ?
+       ORDER BY creado_en DESC`,
+      [cooperativaId],
     );
 
-    const items: PedidoItem[] = itemRows.map((item) => ({
-      id: String(item.id),
-      productoId: String(item.producto_id),
-      cantidad: Number(item.cantidad),
-      precioUnitario: Number(item.precio_unitario),
-      descuento: Number(item.descuento),
-    }));
+    const resultado: Pedido[] = [];
+    for (const row of pedidoRows) {
+      const items = await this.cargarItemsDePedido(String(row.id));
+      resultado.push(this.mapearPedido(row, items));
+    }
+    return resultado;
+  }
 
-    return {
-      id: String(row.id),
-      cooperativaId: String(row.cooperativa_id),
-      estado: row.estado as EstadoPedido,
-      total: Number(row.total),
-      creadoEn: String(row.creado_en),
-      actualizadoEn: String(row.actualizado_en),
-      items,
-    };
+  async listarPedidosPorComprador(compradorId: string): Promise<Pedido[]> {
+    const pedidoRows = await this.db.query<PedidoRow>(
+      `SELECT id, cooperativa_id, comprador_id, estado, total, creado_en, actualizado_en
+       FROM pedidos
+       WHERE comprador_id = ?
+       ORDER BY creado_en DESC`,
+      [compradorId],
+    );
+
+    const resultado: Pedido[] = [];
+    for (const row of pedidoRows) {
+      const items = await this.cargarItemsDePedido(String(row.id));
+      resultado.push(this.mapearPedido(row, items));
+    }
+    return resultado;
   }
 
   async actualizarEstadoPedido(

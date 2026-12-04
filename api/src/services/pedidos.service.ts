@@ -1,12 +1,13 @@
 import { randomUUID } from 'node:crypto';
 import { calcularTotalPedido } from '../domain/totales.js';
 import { AppError } from '../errors/AppError.js';
+import type { UsuarioAutenticado } from '../models/auth.types.js';
 import type { EstadoPedido, Pedido, PedidoItem } from '../models/pedidos.types.js';
 import type { PedidosRepository } from '../repositories/pedidos.repository.js';
 import type { CrearPedidoInput } from '../validations/pedidos.schema.js';
 
 const TRANSICIONES_VALIDAS: Readonly<Record<EstadoPedido, readonly EstadoPedido[]>> = {
-  pendiente: ['preparado', 'cancelado'],
+  recibido: ['preparado', 'cancelado'],
   preparado: ['entregado', 'cancelado'],
   entregado: [],
   cancelado: [],
@@ -67,6 +68,7 @@ export class PedidosService {
       items.push({
         id: randomUUID(),
         productoId: producto.id,
+        productoNombre: producto.nombre,
         cantidad: itemInput.cantidad,
         precioUnitario: producto.precioUnitario,
         descuento: itemInput.descuento ?? 0,
@@ -80,7 +82,7 @@ export class PedidosService {
     return { items, descuentosStock };
   }
 
-  async crearPedido(input: CrearPedidoInput): Promise<Pedido> {
+  async crearPedido(input: CrearPedidoInput, compradorId: string | null = null): Promise<Pedido> {
     await this.validarCooperativaActiva(input.cooperativaId);
     const { items, descuentosStock } = await this.validarYPrepararItems(
       input.cooperativaId,
@@ -99,7 +101,8 @@ export class PedidosService {
     const pedido: Pedido = {
       id: randomUUID(),
       cooperativaId: input.cooperativaId,
-      estado: 'pendiente',
+      compradorId,
+      estado: 'recibido',
       total,
       creadoEn: ahora,
       actualizadoEn: ahora,
@@ -114,14 +117,30 @@ export class PedidosService {
     return pedido;
   }
 
-  async obtenerPedidoPorId(id: string, cooperativaSolicitanteId: string): Promise<Pedido> {
+  async listarPedidosParaUsuario(usuario: UsuarioAutenticado): Promise<Pedido[]> {
+    if (usuario.rol === 'cooperativa') {
+      if (!usuario.cooperativaId) {
+        throw new AppError('El usuario no tiene una cooperativa asignada', 403);
+      }
+      return this.repository.listarPedidosPorCooperativa(usuario.cooperativaId);
+    }
+    return this.repository.listarPedidosPorComprador(usuario.id);
+  }
+
+  async obtenerPedidoPorId(id: string, solicitante: UsuarioAutenticado): Promise<Pedido> {
     const pedido = await this.repository.buscarPedidoPorId(id);
     if (!pedido) {
       throw new AppError('Pedido no encontrado', 404);
     }
-    if (pedido.cooperativaId !== cooperativaSolicitanteId) {
+
+    if (solicitante.rol === 'cooperativa') {
+      if (pedido.cooperativaId !== solicitante.cooperativaId) {
+        throw new AppError('No tenés permiso para acceder a este pedido', 403);
+      }
+    } else if (pedido.compradorId !== solicitante.id) {
       throw new AppError('No tenés permiso para acceder a este pedido', 403);
     }
+
     return pedido;
   }
 
@@ -137,9 +156,9 @@ export class PedidosService {
   async cambiarEstadoPedido(
     id: string,
     nuevoEstado: EstadoPedido,
-    cooperativaSolicitanteId: string,
+    cooperativaSolicitante: UsuarioAutenticado,
   ): Promise<Pedido> {
-    const pedido = await this.obtenerPedidoPorId(id, cooperativaSolicitanteId);
+    const pedido = await this.obtenerPedidoPorId(id, cooperativaSolicitante);
 
     const permitidos = TRANSICIONES_VALIDAS[pedido.estado];
     if (!permitidos.includes(nuevoEstado)) {

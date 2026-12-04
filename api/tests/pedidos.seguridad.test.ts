@@ -73,11 +73,11 @@ describe('Seguridad OWASP A01:2025 · Control de acceso en /pedidos (IDOR)', () 
     expect(res.status).toBe(403);
     expect(res.body).toEqual({ error: 'No tenés permiso para acceder a este pedido' });
 
-    // El pedido debe seguir pendiente y el stock no debe haberse modificado (sigue en 3)
+    // El pedido debe seguir recibido y el stock no debe haberse modificado (sigue en 3)
     const pedidoRow = testDb.db
       .prepare('SELECT estado FROM pedidos WHERE id = ?')
       .get(pedidoQuebradaId) as { estado: string };
-    expect(pedidoRow.estado).toBe('pendiente');
+    expect(pedidoRow.estado).toBe('recibido');
 
     const productoRow = testDb.db
       .prepare('SELECT stock FROM productos WHERE id = ?')

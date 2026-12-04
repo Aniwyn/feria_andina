@@ -22,6 +22,16 @@ export function createSqliteTestDb(): SqliteTestDbHandle {
       activa INTEGER NOT NULL DEFAULT 1
     );
 
+    CREATE TABLE usuarios (
+      id TEXT NOT NULL PRIMARY KEY,
+      email TEXT NOT NULL UNIQUE,
+      nombre TEXT NOT NULL,
+      password_hash TEXT NOT NULL,
+      rol TEXT NOT NULL,
+      cooperativa_id TEXT NULL,
+      FOREIGN KEY (cooperativa_id) REFERENCES cooperativas(id)
+    );
+
     CREATE TABLE productos (
       id TEXT NOT NULL PRIMARY KEY,
       cooperativa_id TEXT NOT NULL,
@@ -35,6 +45,7 @@ export function createSqliteTestDb(): SqliteTestDbHandle {
     CREATE TABLE pedidos (
       id TEXT NOT NULL PRIMARY KEY,
       cooperativa_id TEXT NOT NULL,
+      comprador_id TEXT NULL,
       estado TEXT NOT NULL,
       total REAL NOT NULL,
       creado_en TEXT NOT NULL,

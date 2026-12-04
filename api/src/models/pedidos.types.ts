@@ -1,4 +1,4 @@
-export type EstadoPedido = 'pendiente' | 'preparado' | 'entregado' | 'cancelado';
+export type EstadoPedido = 'recibido' | 'preparado' | 'entregado' | 'cancelado';
 
 export interface Cooperativa {
   id: string;
@@ -19,6 +19,7 @@ export interface Producto {
 export interface PedidoItem {
   id: string;
   productoId: string;
+  productoNombre?: string;
   cantidad: number;
   precioUnitario: number;
   descuento: number;
@@ -27,6 +28,7 @@ export interface PedidoItem {
 export interface Pedido {
   id: string;
   cooperativaId: string;
+  compradorId: string | null;
   estado: EstadoPedido;
   total: number;
   creadoEn: string;

@@ -1,4 +1,5 @@
 import type { NextFunction, Request, Response } from 'express';
+import { getAuthenticatedUser } from '../middlewares/auth.js';
 import type { PedidosService } from '../services/pedidos.service.js';
 import {
   actualizarEstadoBodySchema,
@@ -22,22 +23,34 @@ export class PedidosController {
         return;
       }
 
-      const pedido = await this.service.crearPedido(parsed.data);
+      const usuario = getAuthenticatedUser(res);
+      const compradorId = usuario?.rol === 'comprador' ? usuario.id : null;
+      const pedido = await this.service.crearPedido(parsed.data, compradorId);
       res.status(201).json(pedido);
     } catch (error) {
       next(error);
     }
   };
 
-  private obtenerCooperativaAutenticada(res: Response): string | null {
-    const valor: unknown = res.locals.cooperativaAutenticadaId;
-    return typeof valor === 'string' && valor.length > 0 ? valor : null;
-  }
+  listar = async (_req: Request, res: Response, next: NextFunction): Promise<void> => {
+    try {
+      const usuario = getAuthenticatedUser(res);
+      if (!usuario) {
+        res.status(401).json({ error: 'Autenticación requerida' });
+        return;
+      }
+
+      const items = await this.service.listarPedidosParaUsuario(usuario);
+      res.status(200).json({ items });
+    } catch (error) {
+      next(error);
+    }
+  };
 
   obtenerPorId = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const cooperativaSolicitanteId = this.obtenerCooperativaAutenticada(res);
-      if (!cooperativaSolicitanteId) {
+      const usuario = getAuthenticatedUser(res);
+      if (!usuario) {
         res.status(401).json({ error: 'Autenticación requerida' });
         return;
       }
@@ -49,10 +62,7 @@ export class PedidosController {
         return;
       }
 
-      const pedido = await this.service.obtenerPedidoPorId(
-        parsedParams.data.id,
-        cooperativaSolicitanteId,
-      );
+      const pedido = await this.service.obtenerPedidoPorId(parsedParams.data.id, usuario);
       res.status(200).json(pedido);
     } catch (error) {
       next(error);
@@ -61,8 +71,8 @@ export class PedidosController {
 
   actualizarEstado = async (req: Request, res: Response, next: NextFunction): Promise<void> => {
     try {
-      const cooperativaSolicitanteId = this.obtenerCooperativaAutenticada(res);
-      if (!cooperativaSolicitanteId) {
+      const usuario = getAuthenticatedUser(res);
+      if (!usuario) {
         res.status(401).json({ error: 'Autenticación requerida' });
         return;
       }
@@ -84,7 +94,7 @@ export class PedidosController {
       const pedido = await this.service.cambiarEstadoPedido(
         parsedParams.data.id,
         parsedBody.data.estado,
-        cooperativaSolicitanteId,
+        usuario,
       );
       res.status(200).json(pedido);
     } catch (error) {

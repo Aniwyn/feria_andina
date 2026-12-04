@@ -1,7 +1,7 @@
 {
   "name": "feria-andina-api",
   "private": true,
-  "version": "0.2.0",
+  "version": "1.0.0",
   "type": "module",
   "scripts": {
     "dev": "tsx watch src/server.ts",
@@ -12,6 +12,7 @@
     "test:coverage": "vitest run --coverage",
     "test:watch": "vitest",
     "check": "npm run typecheck && npm run lint && npm test",
+    "db:seed": "tsx src/scripts/seed.ts",
     "format": "prettier --write .",
     "format:check": "prettier --check ."
   },

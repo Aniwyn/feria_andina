@@ -57,7 +57,7 @@ describe('POST /pedidos (integración con Supertest y base SQLite en memoria)', 
     expect(res.status).toBe(201);
     expect(res.body).toMatchObject({
       cooperativaId: 'coop-quebrada',
-      estado: 'pendiente',
+      estado: 'recibido',
       total: 22200.5,
     });
     expect(res.body.items).toHaveLength(2);
@@ -77,7 +77,7 @@ describe('POST /pedidos (integración con Supertest y base SQLite en memoria)', 
     const pedidoRow = testDb.db
       .prepare('SELECT total, estado FROM pedidos WHERE id = ?')
       .get(res.body.id as string) as { total: number; estado: string };
-    expect(pedidoRow).toEqual({ total: 22200.5, estado: 'pendiente' });
+    expect(pedidoRow).toEqual({ total: 22200.5, estado: 'recibido' });
   });
 
   it('devuelve 400 cuando el pedido no tiene productos', async () => {
@@ -171,7 +171,7 @@ describe('POST /pedidos (integración con Supertest y base SQLite en memoria)', 
     expect(consulta.body).toMatchObject({
       id: pedidoId,
       cooperativaId: 'coop-quebrada',
-      estado: 'pendiente',
+      estado: 'recibido',
       total: 10000,
     });
 
