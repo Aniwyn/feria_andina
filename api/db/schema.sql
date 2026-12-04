@@ -1,9 +1,21 @@
--- Esquema MySQL para Feria Andina (catálogo y pedidos)
+-- Esquema MySQL completo para el MVP de Feria Andina (RF1-RF5)
 CREATE TABLE IF NOT EXISTS cooperativas (
   id VARCHAR(64) NOT NULL PRIMARY KEY,
   nombre VARCHAR(150) NOT NULL,
   localidad VARCHAR(150) NOT NULL,
   activa TINYINT(1) NOT NULL DEFAULT 1
+) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
+
+CREATE TABLE IF NOT EXISTS usuarios (
+  id VARCHAR(64) NOT NULL PRIMARY KEY,
+  email VARCHAR(180) NOT NULL UNIQUE,
+  nombre VARCHAR(150) NOT NULL,
+  password_hash VARCHAR(255) NOT NULL,
+  rol VARCHAR(32) NOT NULL,
+  cooperativa_id VARCHAR(64) NULL,
+  CONSTRAINT fk_usuarios_cooperativa
+    FOREIGN KEY (cooperativa_id) REFERENCES cooperativas(id),
+  CONSTRAINT chk_usuarios_rol CHECK (rol IN ('cooperativa', 'comprador'))
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS productos (
@@ -24,13 +36,17 @@ CREATE TABLE IF NOT EXISTS productos (
 CREATE TABLE IF NOT EXISTS pedidos (
   id VARCHAR(64) NOT NULL PRIMARY KEY,
   cooperativa_id VARCHAR(64) NOT NULL,
+  comprador_id VARCHAR(64) NULL,
   estado VARCHAR(32) NOT NULL,
   total DECIMAL(12, 2) NOT NULL,
   creado_en VARCHAR(40) NOT NULL,
   actualizado_en VARCHAR(40) NOT NULL,
   CONSTRAINT fk_pedidos_cooperativa
     FOREIGN KEY (cooperativa_id) REFERENCES cooperativas(id),
-  CONSTRAINT chk_pedidos_total CHECK (total >= 0)
+  CONSTRAINT fk_pedidos_comprador
+    FOREIGN KEY (comprador_id) REFERENCES usuarios(id),
+  CONSTRAINT chk_pedidos_total CHECK (total >= 0),
+  INDEX idx_pedidos_cooperativa_fecha (cooperativa_id, creado_en)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS pedido_items (

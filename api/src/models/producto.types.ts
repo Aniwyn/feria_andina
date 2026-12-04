@@ -9,6 +9,10 @@ export interface ProductoCatalogo {
   stock: number;
 }
 
+export interface ProductoGestion extends ProductoCatalogo {
+  cooperativaId: string;
+}
+
 export interface ResultadoCatalogo {
   cooperativaId: string;
   pagina: number;

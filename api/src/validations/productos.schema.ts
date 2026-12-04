@@ -19,4 +19,56 @@ export const listarProductosQuerySchema = z.object({
   pagina: paginaSchema,
 });
 
+export const productoIdParamsSchema = z.object({
+  id: z.string().trim().min(1, 'ID de producto inválido'),
+});
+
+export const crearProductoBodySchema = z.object({
+  nombre: z
+    .string({ required_error: 'El nombre del producto es obligatorio' })
+    .trim()
+    .min(1, 'El nombre del producto es obligatorio')
+    .max(180, 'El nombre del producto supera los 180 caracteres'),
+  precio: z
+    .number({
+      required_error: 'El precio es obligatorio',
+      invalid_type_error: 'Precio inválido',
+    })
+    .finite('Precio inválido')
+    .min(0, 'Precio inválido'),
+  stock: z
+    .number({
+      required_error: 'El stock es obligatorio',
+      invalid_type_error: 'Stock inválido',
+    })
+    .int('Stock inválido')
+    .min(0, 'Stock inválido'),
+});
+
+export const actualizarProductoBodySchema = z
+  .object({
+    nombre: z
+      .string({ invalid_type_error: 'El nombre del producto es inválido' })
+      .trim()
+      .min(1, 'El nombre del producto es obligatorio')
+      .max(180, 'El nombre del producto supera los 180 caracteres')
+      .optional(),
+    precio: z
+      .number({ invalid_type_error: 'Precio inválido' })
+      .finite('Precio inválido')
+      .min(0, 'Precio inválido')
+      .optional(),
+    stock: z
+      .number({ invalid_type_error: 'Stock inválido' })
+      .int('Stock inválido')
+      .min(0, 'Stock inválido')
+      .optional(),
+  })
+  .refine(
+    (data) => data.nombre !== undefined || data.precio !== undefined || data.stock !== undefined,
+    'Debés enviar al menos un campo para actualizar',
+  );
+
 export type ListarProductosQuery = z.infer<typeof listarProductosQuerySchema>;
+export type CrearProductoInput = z.infer<typeof crearProductoBodySchema>;
+export type ActualizarProductoInput = z.infer<typeof actualizarProductoBodySchema>;

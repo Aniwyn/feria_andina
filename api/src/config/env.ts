@@ -14,6 +14,7 @@ const envSchema = z.object({
   DB_NAME: z.string().trim().min(1).default('feria_andina'),
   DB_SSL: booleanEnvSchema,
   DB_ALLOW_PUBLIC_KEY_RETRIEVAL: booleanEnvSchema,
+  AUTH_SECRET: z.string().trim().min(16, 'AUTH_SECRET debe tener al menos 16 caracteres').default('feria-andina-dev-secret-local'),
   COOPERATIVA_TOKENS: z.string().default(''),
 });
 
