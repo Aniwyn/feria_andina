@@ -18,19 +18,22 @@ export class ProductosService {
   }
 
   /**
-   * Devuelve el catálogo paginado (de a 20 productos) para una cooperativa.
+   * Devuelve el catálogo paginado (de a 20 productos) para una cooperativa,
+   * opcionalmente filtrado por técnica artesanal.
    */
   async obtenerCatalogo(query: ListarProductosQuery): Promise<ResultadoCatalogo> {
     const items = await this.repository.listarPorCooperativa(
       query.cooperativaId,
       query.pagina,
       PRODUCTOS_POR_PAGINA,
+      query.tecnica,
     );
 
     return {
       cooperativaId: query.cooperativaId,
       pagina: query.pagina,
       porPagina: PRODUCTOS_POR_PAGINA,
+      tecnica: query.tecnica ?? null,
       items,
     };
   }
@@ -42,6 +45,7 @@ export class ProductosService {
       nombre: input.nombre,
       precio: Math.round((input.precio + Number.EPSILON) * 100) / 100,
       stock: input.stock,
+      tecnica: input.tecnica,
     };
     await this.repository.crear(nuevo);
     return nuevo;
@@ -68,13 +72,17 @@ export class ProductosService {
           ? Math.round((input.precio + Number.EPSILON) * 100) / 100
           : existente.precio,
       stock: input.stock ?? existente.stock,
+      tecnica: input.tecnica ?? existente.tecnica,
     };
 
     await this.repository.actualizar(actualizado);
     return actualizado;
   }
 
-  async eliminarProducto(id: string, cooperativaId: string): Promise<{ id: string; eliminado: true }> {
+  async eliminarProducto(
+    id: string,
+    cooperativaId: string,
+  ): Promise<{ id: string; eliminado: true }> {
     const existente = await this.repository.buscarActivoPorId(id);
     if (!existente) {
       throw new AppError('Producto no encontrado', 404);

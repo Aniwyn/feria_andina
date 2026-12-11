@@ -24,13 +24,17 @@ CREATE TABLE IF NOT EXISTS productos (
   nombre VARCHAR(180) NOT NULL,
   precio_unitario DECIMAL(10, 2) NOT NULL,
   stock INT NOT NULL DEFAULT 0,
+  tecnica VARCHAR(32) NOT NULL DEFAULT 'otros',
   activo TINYINT(1) NOT NULL DEFAULT 1,
   creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
   CONSTRAINT fk_productos_cooperativa
     FOREIGN KEY (cooperativa_id) REFERENCES cooperativas(id),
   CONSTRAINT chk_productos_precio CHECK (precio_unitario >= 0),
   CONSTRAINT chk_productos_stock CHECK (stock >= 0),
-  INDEX idx_productos_catalogo (cooperativa_id, activo, nombre, id)
+  CONSTRAINT chk_productos_tecnica
+    CHECK (tecnica IN ('telar', 'tejido', 'ceramica', 'cesteria', 'alimentos', 'otros')),
+  INDEX idx_productos_catalogo (cooperativa_id, activo, nombre, id),
+  INDEX idx_productos_catalogo_tecnica (cooperativa_id, activo, tecnica, nombre, id)
 ) ENGINE=InnoDB DEFAULT CHARSET=utf8mb4 COLLATE=utf8mb4_unicode_ci;
 
 CREATE TABLE IF NOT EXISTS pedidos (

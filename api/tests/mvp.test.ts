@@ -293,4 +293,60 @@ describe('MVP Feria Andina · Recorrido completo RF1 a RF5 y control de acceso',
     expect(reporteCarlos.status).toBe(200);
     expect(reporteCarlos.body.resumen.totalVendido).toBe(0);
   });
+
+  it('HU-6: permite publicar, editar y filtrar el catálogo por técnica en SQLite real', async () => {
+    const tokenRosa = await loginComo('rosa@manosdelaquebrada.org');
+
+    const telar = await request(app)
+      .post('/productos')
+      .set('Authorization', `Bearer ${tokenRosa}`)
+      .send({ nombre: 'Poncho en telar', precio: 48000, stock: 3, tecnica: 'telar' });
+    expect(telar.status).toBe(201);
+    expect(telar.body.tecnica).toBe('telar');
+
+    const ceramica = await request(app)
+      .post('/productos')
+      .set('Authorization', `Bearer ${tokenRosa}`)
+      .send({ nombre: 'Vasija de barro', precio: 16500, stock: 5, tecnica: 'ceramica' });
+    expect(ceramica.status).toBe(201);
+
+    // Sin técnica: usa default 'otros'
+    const porDefecto = await request(app)
+      .post('/productos')
+      .set('Authorization', `Bearer ${tokenRosa}`)
+      .send({ nombre: 'Producto artesanal varios', precio: 5000, stock: 2 });
+    expect(porDefecto.status).toBe(201);
+    expect(porDefecto.body.tecnica).toBe('otros');
+
+    // Filtra por telar -> solo devuelve el poncho
+    const soloTelar = await request(app)
+      .get('/productos')
+      .query({ cooperativaId: 'coop-quebrada', tecnica: 'telar' });
+    expect(soloTelar.status).toBe(200);
+    expect(soloTelar.body.tecnica).toBe('telar');
+    expect(soloTelar.body.items).toHaveLength(1);
+    expect(soloTelar.body.items[0].nombre).toBe('Poncho en telar');
+
+    // Filtra por técnica sin productos -> array vacío
+    const sinResultados = await request(app)
+      .get('/productos')
+      .query({ cooperativaId: 'coop-quebrada', tecnica: 'cesteria' });
+    expect(sinResultados.status).toBe(200);
+    expect(sinResultados.body.items).toEqual([]);
+
+    // Actualiza la técnica de la vasija a cesteria y verifica que aparece en el filtro
+    const actualizado = await request(app)
+      .put(`/productos/${ceramica.body.id as string}`)
+      .set('Authorization', `Bearer ${tokenRosa}`)
+      .send({ tecnica: 'cesteria' });
+    expect(actualizado.status).toBe(200);
+    expect(actualizado.body.tecnica).toBe('cesteria');
+
+    const ahoraCesteria = await request(app)
+      .get('/productos')
+      .query({ cooperativaId: 'coop-quebrada', tecnica: 'cesteria' });
+    expect(ahoraCesteria.status).toBe(200);
+    expect(ahoraCesteria.body.items).toHaveLength(1);
+    expect(ahoraCesteria.body.items[0].nombre).toBe('Vasija de barro');
+  });
 });

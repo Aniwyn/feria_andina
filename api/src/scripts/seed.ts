@@ -51,6 +51,7 @@ async function seed(): Promise<void> {
         nombre VARCHAR(180) NOT NULL,
         precio_unitario DECIMAL(10, 2) NOT NULL,
         stock INT NOT NULL DEFAULT 0,
+        tecnica VARCHAR(32) NOT NULL DEFAULT 'otros',
         activo TINYINT(1) NOT NULL DEFAULT 1,
         creado_en TIMESTAMP NOT NULL DEFAULT CURRENT_TIMESTAMP,
         CONSTRAINT fk_productos_cooperativa
@@ -97,6 +98,16 @@ async function seed(): Promise<void> {
       await exec('ALTER TABLE pedidos ADD COLUMN comprador_id VARCHAR(64) NULL');
     }
 
+    // Asegura columna tecnica si la tabla productos existía antes de v1.1.0
+    const colTecnica = await handle.client.query<Record<string, unknown>>(
+      `SELECT COLUMN_NAME FROM INFORMATION_SCHEMA.COLUMNS
+       WHERE TABLE_SCHEMA = ? AND TABLE_NAME = 'productos' AND COLUMN_NAME = 'tecnica'`,
+      [env.DB_NAME],
+    );
+    if (colTecnica.length === 0) {
+      await exec("ALTER TABLE productos ADD COLUMN tecnica VARCHAR(32) NOT NULL DEFAULT 'otros'");
+    }
+
     await exec(
       `INSERT IGNORE INTO cooperativas (id, nombre, localidad, activa) VALUES
         (?, ?, ?, 1),
@@ -136,13 +147,30 @@ async function seed(): Promise<void> {
     );
 
     await exec(
-      `INSERT IGNORE INTO productos (id, cooperativa_id, nombre, precio_unitario, stock, activo) VALUES
-        ('prod-1', 'coop-quebrada', 'Poncho de llama', 45000.00, 6, 1),
-        ('prod-2', 'coop-quebrada', 'Quinoa orgánica 1kg', 4200.50, 15, 1),
-        ('prod-3', 'coop-quebrada', 'Miel de caña artesanal', 3800.00, 0, 1),
-        ('prod-4', 'coop-puna', 'Bufanda de alpaca', 18500.00, 8, 1),
-        ('prod-5', 'coop-puna', 'Guantes tejidos a mano', 9200.00, 10, 1)`,
+      `INSERT IGNORE INTO productos (id, cooperativa_id, nombre, precio_unitario, stock, tecnica, activo) VALUES
+        ('prod-1', 'coop-quebrada', 'Poncho de llama', 45000.00, 6, 'telar', 1),
+        ('prod-2', 'coop-quebrada', 'Quinoa orgánica 1kg', 4200.50, 15, 'alimentos', 1),
+        ('prod-3', 'coop-quebrada', 'Miel de caña artesanal', 3800.00, 0, 'alimentos', 1),
+        ('prod-4', 'coop-puna', 'Bufanda de alpaca', 18500.00, 8, 'tejido', 1),
+        ('prod-5', 'coop-puna', 'Guantes tejidos a mano', 9200.00, 10, 'tejido', 1),
+        ('prod-6', 'coop-quebrada', 'Vasija de barro cocido', 16500.00, 4, 'ceramica', 1),
+        ('prod-7', 'coop-quebrada', 'Canasta de palma tejida', 11200.00, 7, 'cesteria', 1)`,
     );
+
+    // Actualiza técnicas de productos demo ya existentes que quedaron con 'otros' tras la migración
+    const tecnicasDemo: ReadonlyArray<readonly [string, string]> = [
+      ['prod-1', 'telar'],
+      ['prod-2', 'alimentos'],
+      ['prod-3', 'alimentos'],
+      ['prod-4', 'tejido'],
+      ['prod-5', 'tejido'],
+    ];
+    for (const [id, tecnica] of tecnicasDemo) {
+      await exec("UPDATE productos SET tecnica = ? WHERE id = ? AND tecnica = 'otros'", [
+        tecnica,
+        id,
+      ]);
+    }
 
     await exec(
       `INSERT IGNORE INTO pedidos (id, cooperativa_id, comprador_id, estado, total, creado_en, actualizado_en) VALUES

@@ -38,6 +38,7 @@ export function createSqliteTestDb(): SqliteTestDbHandle {
       nombre TEXT NOT NULL,
       precio_unitario REAL NOT NULL,
       stock INTEGER NOT NULL DEFAULT 0,
+      tecnica TEXT NOT NULL DEFAULT 'otros',
       activo INTEGER NOT NULL DEFAULT 1,
       FOREIGN KEY (cooperativa_id) REFERENCES cooperativas(id)
     );
