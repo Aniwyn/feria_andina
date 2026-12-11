@@ -51,6 +51,14 @@
 - Si `mes` no cumple `YYYY-MM`, responde `400`; si lo consulta un `comprador`, responde `403`.
 - La pantalla `PanelVentas` renderiza KPIs, desglose por producto y tabla mensual adaptada a pantalla de celular.
 
+### HU-6 · Filtrar catálogo por técnica artesanal — Estimación: `M`
+> **Como** compradora, **quiero** filtrar el catálogo por técnica, **para** encontrar rápido lo que busco.
+
+**Criterios de aceptación verificables:**
+- `GET /productos?cooperativaId=...&tecnica=...` acepta únicamente valores del enum `telar | tejido | ceramica | cesteria | alimentos | otros` (normalizando espacios y mayúsculas), usa consulta SQL parametrizada `AND tecnica = ?` y responde `400` con `{ error: "Técnica inválida" }` ante valores inválidos o vacíos.
+- `POST /productos` (default `'otros'`) y `PUT /productos/:id` permiten asignar y editar la técnica de cada producto de la cooperativa.
+- En el front (`Catalogo`), los chips de técnica actualizan el estado en Redux (`catalogoSlice`), resetean la paginación a la página 1, muestran estado vacío claro con botón para limpiar el filtro y muestran la etiqueta de técnica en `TarjetaProducto`.
+
 ---
 
 ## Backlog priorizado
@@ -62,6 +70,7 @@
 | 4 | CI en GitHub Actions, `README.md`, `docs/openapi.yaml`, `CHANGELOG.md` y `/describir-pr` ([PR #1](https://github.com/Aniwyn/feria_andina/pull/1)) | M | Alexis (`@Aniwyn`) | Sprint 2 | Hecho |
 | 5 | HU-1 + HU-2 (ABM completo): Login 2 roles, `/cooperativas` y `POST/PUT/DELETE /productos` | M | Alexis (`@Aniwyn`) | Sprint 2 | Hecho |
 | 6 | HU-3 + HU-4 + HU-5: Carrito mobile-first, flujo `recibido → preparado → entregado` y Panel de Ventas (`v1.0.0`) | L | Alexis (`@Aniwyn`) | Sprint 2 | Hecho |
+| 7 | HU-6: Filtrar catálogo por técnica artesanal (`GET /productos?tecnica=`, ABM y chips en `Catalogo` · `v1.1.0`) | M | Alexis (`@Aniwyn`) | Sprint 3 | En revisión |
 
 *(Nota: si se vincula un tablero en GitHub Projects del repositorio `Aniwyn/feria_andina`, crear 1 issue por cada historia HU-1 a HU-5 con campo Estimación `S/M/L` y workflow automático `Item closed → Hecho`.)*
 

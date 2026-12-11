@@ -57,3 +57,12 @@ Registro consolidado de las decisiones técnicas y de producto más relevantes t
 - **Decisión:** 🟢 aceptado (verificando alineación de estado inicial `recibido` y contratos front/back)
 - **Por qué:** Cubre el recorrido completo en vivo sin sumar peso ni vulnerabilidades de terceros y mantiene cero `any` en todo el proyecto.
 - **Cómo lo verificamos:** 43/43 tests en `api/` (incluido `api/tests/mvp.test.ts`), 8/8 tests en `web/`, clon limpio (`api=(0,0,0) web=(0,0,0)`) y CI en verde en `main` ([47394633889](https://github.com/Aniwyn/feria_andina/actions/runs/47394633889)).
+
+## 2026-12-11 · Filtro del catálogo por técnica artesanal (HU-6 · v1.1.0)
+- **Quién:** Alexis (`@Aniwyn`)
+- **Herramienta:** Antigravity
+- **Prompt:** Implementar de punta a punta la historia *"Como compradora, quiero filtrar el catálogo por técnica, para encontrar rápido lo que busco"* respetando `AGENTS.md`, OpenAPI y ramas con PR hacia `main`.
+- **Qué propuso la IA:** Definir `tecnica` como enum controlado (`telar`, `tejido`, `ceramica`, `cesteria`, `alimentos`, `otros`, default `'otros'`) validado con Zod, consulta SQL parametrizada `AND tecnica = ?`, estado `tecnica` en `catalogoSlice` (sin `useState` duplicado), chips táctiles en `Catalogo` y selector de técnica en `GestionProductos`.
+- **Decisión:** 🟢 aceptado
+- **Por qué:** Un enum evita inconsistencias de escritura libre, protege contra entradas arbitrarias con `400`, mantiene compatibilidad retroactiva con `POST /productos` (default `'otros'`) y mejora la experiencia táctil desde el celular.
+- **Cómo lo verificamos:** 50/50 tests en `api/` (incluyendo inyección/técnicas inválidas `400`, normalización, paginación y SQLite real), 10/10 tests en `web/` (Testing Library sobre chips, estado vacío y limpieza de filtro), `typecheck`, `lint` y `build` en verde en ambos paquetes.

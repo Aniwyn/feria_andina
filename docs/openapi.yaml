@@ -1,7 +1,7 @@
 openapi: 3.1.0
 info:
   title: API Feria Andina (MVP)
-  version: 1.0.0
+  version: 1.1.0
   description: >
     API REST del MVP de Feria Andina (Cardón Software): login simple con dos roles
     (cooperativa y comprador), ABM de productos con stock, armado y gestión de estados
@@ -127,6 +127,12 @@ paths:
             type: integer
             minimum: 1
             default: 1
+        - name: tecnica
+          in: query
+          required: false
+          description: Filtro opcional por técnica artesanal (normalizado a minúsculas)
+          schema:
+            $ref: '#/components/schemas/TecnicaProducto'
       responses:
         '200':
           description: Catálogo paginado de productos activos
@@ -537,9 +543,13 @@ components:
         activa:
           type: boolean
 
+    TecnicaProducto:
+      type: string
+      enum: [telar, tejido, ceramica, cesteria, alimentos, otros]
+
     ProductoCatalogo:
       type: object
-      required: [id, nombre, precio, stock]
+      required: [id, nombre, precio, stock, tecnica]
       properties:
         id:
           type: string
@@ -551,6 +561,8 @@ components:
         stock:
           type: integer
           minimum: 0
+        tecnica:
+          $ref: '#/components/schemas/TecnicaProducto'
 
     ProductoGestion:
       allOf:
@@ -575,6 +587,9 @@ components:
         stock:
           type: integer
           minimum: 0
+        tecnica:
+          $ref: '#/components/schemas/TecnicaProducto'
+          default: otros
 
     ActualizarProductoRequest:
       type: object
@@ -589,10 +604,12 @@ components:
         stock:
           type: integer
           minimum: 0
+        tecnica:
+          $ref: '#/components/schemas/TecnicaProducto'
 
     ResultadoCatalogo:
       type: object
-      required: [cooperativaId, pagina, porPagina, items]
+      required: [cooperativaId, pagina, porPagina, tecnica, items]
       properties:
         cooperativaId:
           type: string
@@ -602,6 +619,10 @@ components:
         porPagina:
           type: integer
           const: 20
+        tecnica:
+          oneOf:
+            - $ref: '#/components/schemas/TecnicaProducto'
+            - type: 'null'
         items:
           type: array
           items:

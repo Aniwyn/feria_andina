@@ -6,6 +6,15 @@ El formato sigue [Keep a Changelog](https://keepachangelog.com/es-ES/1.1.0/) y e
 
 ## [Unreleased]
 
+## [1.1.0] - 2026-12-11
+
+### Added
+- **Filtro del catálogo por técnica artesanal (HU-6):**
+  - Columna `tecnica` en `productos` (`telar | tejido | ceramica | cesteria | alimentos | otros`, default `'otros'`) con índice compuesto en `api/db/schema.sql` y migración idempotente + productos demo variados en `api/src/scripts/seed.ts`.
+  - Filtro opcional `?tecnica=` en `GET /productos` validado con Zod (normaliza mayúsculas/espacios y responde `400` ante valores inválidos) usando SQL 100 % parametrizado (`AND tecnica = ?`), y soporte de `tecnica` en `POST /productos` y `PUT /productos/:id`.
+  - Estado `tecnica` en `catalogoSlice` (Redux), chips táctiles de filtro en `Catalogo` con estado vacío y botón *«Ver todas las técnicas»*, etiqueta de técnica en `TarjetaProducto` y selector de técnica en `GestionProductos`.
+  - Tests nuevos de integración y casos borde en `api/` (50 tests totales) y Testing Library en `web/` (10 tests totales), más contrato actualizado en `docs/openapi.yaml` (`1.1.0`).
+
 ## [1.0.0] - 2026-12-04
 
 ### Added
