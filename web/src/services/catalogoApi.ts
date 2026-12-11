@@ -1,18 +1,27 @@
-import type { Cooperativa, ProductoGestion, RespuestaCatalogo } from '../types/producto';
+import type {
+  Cooperativa,
+  ProductoGestion,
+  RespuestaCatalogo,
+  TecnicaProducto,
+} from '../types/producto';
 import { apiRequest, extraerMensajeError, obtenerApiUrl } from './apiClient';
 
 /**
- * Consulta GET /productos filtrando por cooperativa y página.
+ * Consulta GET /productos filtrando por cooperativa, página y técnica opcional.
  */
 export async function obtenerProductosPorCooperativa(
   cooperativaId: string,
   pagina = 1,
   signal?: AbortSignal,
+  tecnica?: TecnicaProducto | null,
 ): Promise<RespuestaCatalogo> {
   const params = new URLSearchParams({
     cooperativaId,
     pagina: String(pagina),
   });
+  if (tecnica) {
+    params.set('tecnica', tecnica);
+  }
 
   const response = await fetch(`${obtenerApiUrl()}/productos?${params.toString()}`, {
     signal,
@@ -44,6 +53,7 @@ export interface CrearProductoPayload {
   nombre: string;
   precio: number;
   stock: number;
+  tecnica?: TecnicaProducto;
 }
 
 export async function crearProductoApi(

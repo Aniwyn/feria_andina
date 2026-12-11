@@ -6,7 +6,12 @@ import {
   eliminarProductoApi,
 } from '../../services/catalogoApi';
 import { cargarCatalogo } from '../../store/catalogoSlice';
-import type { ProductoCatalogo } from '../../types/producto';
+import {
+  ETIQUETAS_TECNICA,
+  TECNICAS_PRODUCTO,
+  type ProductoCatalogo,
+  type TecnicaProducto,
+} from '../../types/producto';
 import { formatearPrecioARS } from '../../utils/formatoPrecio';
 import styles from './GestionProductos.module.css';
 
@@ -19,9 +24,11 @@ export function GestionProductos({ cooperativaId, token }: GestionProductosProps
   const dispatch = useAppDispatch();
   const { items, estado } = useAppSelector((state) => state.catalogo);
   const [nombre, setNombre] = useState('');
+  const [tecnica, setTecnica] = useState<TecnicaProducto>('telar');
   const [precio, setPrecio] = useState('');
   const [stock, setStock] = useState('');
   const [editandoId, setEditandoId] = useState<string | null>(null);
+  const [tecnicaEdit, setTecnicaEdit] = useState<TecnicaProducto>('otros');
   const [precioEdit, setPrecioEdit] = useState('');
   const [stockEdit, setStockEdit] = useState('');
   const [aviso, setAviso] = useState<string | null>(null);
@@ -41,10 +48,12 @@ export function GestionProductos({ cooperativaId, token }: GestionProductosProps
           nombre: nombre.trim(),
           precio: Number(precio),
           stock: Number.parseInt(stock, 10),
+          tecnica,
         },
         token,
       );
       setNombre('');
+      setTecnica('telar');
       setPrecio('');
       setStock('');
       setAviso('Producto publicado correctamente.');
@@ -56,6 +65,7 @@ export function GestionProductos({ cooperativaId, token }: GestionProductosProps
 
   const iniciarEdicion = (producto: ProductoCatalogo) => {
     setEditandoId(producto.id);
+    setTecnicaEdit(producto.tecnica ?? 'otros');
     setPrecioEdit(String(producto.precio));
     setStockEdit(String(producto.stock));
     setAviso(null);
@@ -68,7 +78,11 @@ export function GestionProductos({ cooperativaId, token }: GestionProductosProps
     try {
       await actualizarProductoApi(
         id,
-        { precio: Number(precioEdit), stock: Number.parseInt(stockEdit, 10) },
+        {
+          tecnica: tecnicaEdit,
+          precio: Number(precioEdit),
+          stock: Number.parseInt(stockEdit, 10),
+        },
         token,
       );
       setEditandoId(null);
@@ -108,6 +122,20 @@ export function GestionProductos({ cooperativaId, token }: GestionProductosProps
               placeholder="Ej. Manta tejida a telar"
               required
             />
+          </label>
+          <label className={styles.campo}>
+            Técnica
+            <select
+              className={styles.input}
+              value={tecnica}
+              onChange={(e) => setTecnica(e.target.value as TecnicaProducto)}
+            >
+              {TECNICAS_PRODUCTO.map((opcion) => (
+                <option key={opcion} value={opcion}>
+                  {ETIQUETAS_TECNICA[opcion]}
+                </option>
+              ))}
+            </select>
           </label>
           <label className={styles.campo}>
             Precio (ARS)
@@ -164,6 +192,7 @@ export function GestionProductos({ cooperativaId, token }: GestionProductosProps
               <div>
                 <strong>{producto.nombre}</strong>
                 <div>
+                  {producto.tecnica ? `${ETIQUETAS_TECNICA[producto.tecnica]} · ` : ''}
                   {formatearPrecioARS(producto.precio)} ·{' '}
                   {producto.stock === 0 ? 'Sin stock' : `Stock: ${producto.stock}`}
                 </div>
@@ -171,6 +200,18 @@ export function GestionProductos({ cooperativaId, token }: GestionProductosProps
 
               {editandoId === producto.id ? (
                 <div className={styles.acciones}>
+                  <select
+                    aria-label={`Técnica de ${producto.nombre}`}
+                    className={styles.inputChico}
+                    value={tecnicaEdit}
+                    onChange={(e) => setTecnicaEdit(e.target.value as TecnicaProducto)}
+                  >
+                    {TECNICAS_PRODUCTO.map((opcion) => (
+                      <option key={opcion} value={opcion}>
+                        {ETIQUETAS_TECNICA[opcion]}
+                      </option>
+                    ))}
+                  </select>
                   <input
                     type="number"
                     min="0"
@@ -211,7 +252,7 @@ export function GestionProductos({ cooperativaId, token }: GestionProductosProps
                     className={styles.botonSecundario}
                     onClick={() => iniciarEdicion(producto)}
                   >
-                    Editar stock/precio
+                    Editar
                   </button>
                   <button
                     type="button"

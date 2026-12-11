@@ -38,4 +38,20 @@ describe('TarjetaProducto', () => {
     expect(screen.getByText('Sin stock')).toBeInTheDocument();
     expect(screen.queryByText(/Stock:/)).not.toBeInTheDocument();
   });
+
+  it('muestra la etiqueta de técnica artesanal cuando está presente', () => {
+    render(
+      <TarjetaProducto
+        producto={{
+          id: 'prod-3',
+          nombre: 'Poncho de llama',
+          precio: 45000,
+          stock: 2,
+          tecnica: 'telar',
+        }}
+      />,
+    );
+
+    expect(screen.getByText('Telar')).toBeInTheDocument();
+  });
 });

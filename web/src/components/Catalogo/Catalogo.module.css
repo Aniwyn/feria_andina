@@ -13,6 +13,30 @@
   color: #2b2118;
 }
 
+.filtros {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+}
+
+.chip {
+  min-height: 40px;
+  padding: 0.45rem 0.85rem;
+  border: 1px solid #c5bbae;
+  border-radius: 999px;
+  background-color: #ffffff;
+  color: #2b2118;
+  font-size: 0.88rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.chipActivo {
+  border-color: #8c3b20;
+  background-color: #8c3b20;
+  color: #ffffff;
+}
+
 .grilla {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
@@ -28,6 +52,22 @@
   border-radius: 0.5rem;
   background-color: #f6f3ee;
   color: #4a433b;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.botonLimpiar {
+  min-height: 40px;
+  padding: 0.4rem 0.85rem;
+  border: 1px solid #8c3b20;
+  border-radius: 0.5rem;
+  background-color: #ffffff;
+  color: #8c3b20;
+  font-weight: 600;
+  cursor: pointer;
 }
 
 .error {
@@ -46,6 +86,7 @@
 }
 
 .botonPagina {
+  min-height: 40px;
   padding: 0.45rem 0.9rem;
   border: 1px solid #c5bbae;
   border-radius: 0.5rem;

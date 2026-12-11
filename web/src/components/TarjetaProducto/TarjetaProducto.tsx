@@ -1,4 +1,4 @@
-import type { ProductoCatalogo } from '../../types/producto';
+import { ETIQUETAS_TECNICA, type ProductoCatalogo } from '../../types/producto';
 import { formatearPrecioARS } from '../../utils/formatoPrecio';
 import styles from './TarjetaProducto.module.css';
 
@@ -12,6 +12,9 @@ export function TarjetaProducto({ producto, onAgregar }: TarjetaProductoProps) {
 
   return (
     <article className={styles.tarjeta}>
+      {producto.tecnica && (
+        <span className={styles.tecnica}>{ETIQUETAS_TECNICA[producto.tecnica]}</span>
+      )}
       <h3 className={styles.nombre}>{producto.nombre}</h3>
       <p className={sinStock ? styles.precioSinStock : styles.precio}>
         {formatearPrecioARS(producto.precio)}

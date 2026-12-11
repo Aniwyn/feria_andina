@@ -16,6 +16,17 @@
   color: #2b2118;
 }
 
+.tecnica {
+  align-self: flex-start;
+  display: inline-block;
+  padding: 0.18rem 0.55rem;
+  border-radius: 999px;
+  background-color: #f2ebe0;
+  color: #8c3b20;
+  font-size: 0.78rem;
+  font-weight: 700;
+}
+
 .precio {
   margin: 0;
   font-size: 1.15rem;
